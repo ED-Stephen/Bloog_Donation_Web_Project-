@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodDonor API · Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 2rem 1.5rem;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .sidebar-header {
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: #ef4444;
+            font-size: 1.8rem;
+        }
+
+        .logo span {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;  /* Added standard property */
+}
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-link i {
+            width: 20px;
+            font-size: 1.1rem;
+            color: #94a3b8;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .nav-link:hover i {
+            color: #667eea;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-link.active i {
+            color: white;
+        }
+
+        /* Dropdown in sidebar */
+        .nav-dropdown {
+            list-style: none;
+            margin-left: 2.5rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .nav-dropdown.show {
+            display: block;
+        }
+
+        .nav-dropdown-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 1rem;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .nav-dropdown-link:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .nav-dropdown-link i {
+            width: 16px;
+            font-size: 0.9rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+        }
+
+        /* Top Navigation Bar */
+        .top-nav {
+            background: white;
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e2e8f0;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .page-title i {
+            color: #667eea;
+            margin-right: 0.5rem;
+        }
+
+        /* Menu Bar */
+        .menu-bar {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .menu-link {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .menu-link:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .menu-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .top-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            width: 300px;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .notifications {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notifications i {
+            font-size: 1.25rem;
+            color: #64748b;
+        }
+
+        .notifications-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.65rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.3rem 0.3rem 0.3rem 1rem;
+            border-radius: 30px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .user-profile i {
+            color: #64748b;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .stat-icon.red {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .stat-icon.green {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .stat-icon.purple {
+            background: #f3e8ff;
+            color: #9333ea;
+        }
+
+        .stat-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Slideshow Card */
+        .slideshow-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .slideshow-container {
+            position: relative;
+            max-height: 300px;
+            overflow: hidden;
+        }
+
+        .mySlides {
+            display: none;
+            position: relative;
+        }
+
+        .mySlides img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .slide-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+        }
+
+        .slide-content h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .prev, .next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .prev:hover, .next:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .prev { left: 20px; }
+        .next { right: 20px; }
+
+        .dot-container {
+            text-align: center;
+            padding: 1rem;
+            background: #f8fafc;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #cbd5e1;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dot.active {
+            background: #667eea;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title i {
+            color: #667eea;
+        }
+
+        /* API Tester */
+        .endpoint-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .request-url {
+            background: #f1f5f9;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin: 1rem 0;
+            word-break: break-all;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Response Viewer */
+        .response-viewer {
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .response-header {
+            background: #0f172a;
+            padding: 0.75rem 1rem;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .response-display {
+            background: #1e293b;
+            color: #a5f3fc;
+            padding: 1rem;
+            margin: 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Donors Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .donors-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .donors-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .donors-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .blood-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .blood-Ap { background: #fee2e2; color: #991b1b; }
+        .blood-Bp { background: #dbeafe; color: #1e40af; }
+        .blood-ABp { background: #f3e8ff; color: #6b21a8; }
+        .blood-Op { background: #dcfce7; color: #166534; }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: #667eea;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+                padding: 1.5rem 0.5rem;
+            }
+            
+            .sidebar .logo span,
+            .sidebar .nav-link span,
+            .sidebar .nav-section-title {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .search-box input {
+                width: 200px;
+            }
+        }
+
+        /* Utility Classes */
+        .text-muted {
+            color: #64748b;
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-4 {
+            margin-top: 1.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1.5rem;
+        }
+
+        .p-4 {
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>BloodDonor</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#home" class="nav-link active">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="toggleDropdown('demo-dropdown')">
+                            <i class="fas fa-code"></i>
+                            <span>API Demo</span>
+                            <i class="fas fa-chevron-right" style="margin-left: auto; font-size: 0.8rem;"></i>
+                        </a>
+                        <ul class="nav-dropdown" id="demo-dropdown">
+                            <li><a href="#api-demo" class="nav-dropdown-link" onclick="selectEndpoint('read')"><i class="fas fa-list"></i> All Donors</a></li>
+                            <li><a href="#api-demo" class="nav-dropdown-link" onclick="selectEndpoint('search-blood')"><i class="fas fa-search"></i> Search by Blood</a></li>
+                            <li><a href="#api-demo" class="nav-dropdown-link" onclick="selectEndpoint('search-city')"><i class="fas fa-map-marker-alt"></i> Search by City</a></li>
+                            <li><a href="#api-demo" class="nav-dropdown-link" onclick="selectEndpoint('emergency')"><i class="fas fa-exclamation-triangle"></i> Emergency</a></li>
+                            <li><a href="#api-demo" class="nav-dropdown-link" onclick="selectEndpoint('register')"><i class="fas fa-user-plus"></i> Register</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Resources</div>
+                <ul class="nav-menu">
+                   <!-- <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-book"></i>
+                            <span>Documentation</span>
+                        </a>
+                    </li>-->
+                   <!-- <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-code-branch"></i>
+                            <span>API Reference</span>
+                        </a>
+                    </li>-->
+                    <!-- <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-download"></i>
+                            <span>Postman</span>
+                        </a>
+                    </li> -->
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">About</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#about" class="nav-link">
+                            <i class="fas fa-user"></i>
+                            <span>About Project</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation -->
+            <div class="top-nav">
+                <div class="page-title">
+                    <i class="fas fa-tint"></i> Blood Donation API Dashboard
+                </div>
+                <nav class="menu-bar">
+                    <a href="#home" class="menu-link active" onclick="setActiveMenu(this)">Home</a>
+                    <a href="#api-demo" class="menu-link" onclick="setActiveMenu(this)">API Demo</a>
+                    <a href="#donors" class="menu-link" onclick="setActiveMenu(this)">Donors</a>
+                    <a href="#about" class="menu-link" onclick="setActiveMenu(this)">About</a>
+                </nav>
+                <div class="top-nav-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search donors...">
+                    </div>
+                    <div class="notifications">
+                        <i class="far fa-bell"></i>
+                        <span class="notifications-badge">3</span>
+                    </div>
+                    <div class="user-profile">
+                        <span>Mr. ED</span>
+                        <div class="user-avatar">ED</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="home">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <span class="stat-badge">+12%</span>
+                    </div>
+                    <div class="stat-value" id="total-donors">0</div>
+                    <div class="stat-label">Total Donors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon red">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="blood-types">8</div>
+                    <div class="stat-label">Blood Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon green">
+                            <i class="fas fa-city"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="total-cities">0</div>
+                    <div class="stat-label">Cities</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Availability</div>
+                </div>
+            </div>
+
+            <!-- Slideshow Card -->
+            <div class="slideshow-card">
+                <div class="slideshow-container">
+                    <div class="mySlides fade">
+                        <img src="https://images.unsplash.com/photo-1615461066841-6116e61058f4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80">
+                        <div class="slide-content">
+                            <h2>Save Lives with Blood Donation</h2>
+                            <p>Every drop counts - Join our mission</p>
+                        </div>
+                    </div>
+                    <div class="mySlides fade">
+                        <img src="data:image/jpeg;base64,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">
+                        <div class="slide-content">
+                            <h2>Emergency Blood Locator API</h2>
+                            <p>Real-time access to blood donors</p>
+                        </div>
+                    </div>
+                    <div class="mySlides fade">
+                        <img src="https://images.unsplash.com/photo-1581595219315-a187dd40c322?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80">
+                        <div class="slide-content">
+                            <h2>Join Our Donor Network</h2>
+                            <p>Be the reason someone smiles today</p>
+                        </div>
+                    </div>
+                    <a class="prev" onclick="changeSlide(-1)">&#10094;</a>
+                    <a class="next" onclick="changeSlide(1)">&#10095;</a>
+                </div>
+                <div class="dot-container">
+                    <span class="dot" onclick="currentSlide(1)"></span>
+                    <span class="dot" onclick="currentSlide(2)"></span>
+                    <span class="dot" onclick="currentSlide(3)"></span>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid" id="api-demo">
+                <!-- API Tester Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-code"></i> API Request Builder
+                        </h3>
+                    </div>
+                    <select id="api-endpoint" class="endpoint-select">
+                        <option value="read">GET All Donors</option>
+                        <option value="read-single">GET Get Donor by ID</option>
+                        <option value="emergency">GET Emergency Donors</option>
+                        <option value="search-blood">GET Search by Blood Type</option>
+                        <option value="search-city">GET Search by City</option>
+                        <option value="register">POST Register Donor</option>
+                        <option value="update">PUT Update Donor</option>
+                        <option value="delete">DELETE Delete Donor</option>
+                    </select>
+
+                    <div id="search-params" style="display: none;">
+                        <input type="text" id="search-value" placeholder="Enter value (e.g., O+, Kigali)" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem;">
+                        <button id="search-btn" class="btn btn-primary" style="width: 100%;">Search</button>
+                    </div>
+
+                    <div id="get-by-id-form" style="display: none;">
+                        <input type="number" id="get-id" placeholder="Enter Donor ID" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem;">
+                        <button id="get-by-id-btn" class="btn btn-primary" style="width: 100%;">Get Donor</button>
+                    </div>
+
+                    <div id="register-form" style="display: none;">
+                        <div class="form-grid">
+                            <input type="text" id="reg-name" placeholder="Full Name">
+                            <select id="reg-blood-type">
+                                <option value="">Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                            <input type="text" id="reg-city" placeholder="City">
+                            <input type="text" id="reg-phone" placeholder="Phone">
+                            <input type="date" id="reg-last-donation" style="grid-column: span 2;">
+                        </div>
+                        <button id="register-btn" class="btn btn-success btn-block mt-2">Register Donor</button>
+                    </div>
+
+                    <div id="update-form" style="display: none;">
+                        <div class="form-grid">
+                            <input type="number" id="update-id" placeholder="Donor ID" required>
+                            <input type="text" id="update-name" placeholder="Full Name">
+                            <select id="update-blood-type">
+                                <option value="">Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                            <input type="text" id="update-city" placeholder="City">
+                            <input type="text" id="update-phone" placeholder="Phone">
+                            <input type="date" id="update-last-donation" style="grid-column: span 2;">
+                        </div>
+                        <button id="update-btn" class="btn btn-warning btn-block mt-2">Update Donor</button>
+                    </div>
+
+                    <div id="delete-form" style="display: none;">
+                        <div class="form-group">
+                            <input type="number" id="delete-id" placeholder="Enter Donor ID to delete" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+                        </div>
+                        <button id="delete-btn" class="btn btn-danger btn-block mt-2">Delete Donor</button>
+                    </div>
+
+                    <div class="request-url">
+                        <span class="text-muted">API URL:</span>
+                        <code id="api-url">http://localhost/blood-donation-api/api/donors/read.php</code>
+                    </div>
+
+                    <div class="request-url" style="background: #f0f9ff; border-left: 4px solid #0284c7;">
+                        <span class="text-muted"><strong>✓ Constant ID:</strong></span>
+                        <span id="donor-id-display" style="color: #0284c7; font-weight: 600;">None yet</span>
+                    </div>
+
+                    <button id="execute-btn" class="btn btn-primary btn-block">
+                        <i class="fas fa-play"></i> Execute Request
+                    </button>
+
+                    <div class="response-viewer mt-4">
+                        <div class="response-header">
+                            Response <span id="response-status" style="float: right;">Ready</span>
+                        </div>
+                        <pre id="response-display" class="response-display">{
+    "status": "waiting",
+    "message": "Select an endpoint and click Execute"
+}</pre>
+                    </div>
+                </div>
+
+                <!-- Donors Table Card -->
+                <div class="card" id="donors">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-database"></i> Current Donors
+                        </h3>
+                        <span class="stat-badge">Live</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="donors-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Blood</th>
+                                    <th>City</th>
+                                    <th>Phone</th>
+                                    <th>Last Donation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donors-table-body">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: #64748b;">Loading donors...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Card -->
+            <div class="card" id="about">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-info-circle"></i> About This Project
+                    </h3>
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                    <div>
+                        <h4 style="margin-bottom: 1rem;">Blood Donation Locator API</h4>
+                        <p style="color: #475569; line-height: 1.7;">A RESTful API for locating blood donors during emergencies. The API allows hospitals, NGOs, and developers to integrate blood donor search functionality into their applications.</p>
+                        
+                        <h4 style="margin: 1.5rem 0 1rem;">Features:</h4>
+                        <ul style="list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                            <li style="display: flex; align-items: center; gap: 0.5rem; color: #475569;">
+                                <i class="fas fa-check-circle" style="color: #10b981;"></i> Register donors
+                            </li>
+                            <li style="display: flex; align-items: center; gap: 0.5rem; color: #475569;">
+                                <i class="fas fa-check-circle" style="color: #10b981;"></i> Search by blood type
+                            </li>
+                            <li style="display: flex; align-items: center; gap: 0.5rem; color: #475569;">
+                                <i class="fas fa-check-circle" style="color: #10b981;"></i> Search by location
+                            </li>
+                            <li style="display: flex; align-items: center; gap: 0.5rem; color: #475569;">
+                                <i class="fas fa-check-circle" style="color: #10b981;"></i> Emergency finder
+                            </li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px;">
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div><i class="fas fa-rocket" style="color: #667eea; font-size: 1.5rem;"></i></div>
+                            <div>
+                                <h4 style="font-size: 0.9rem; color: #475569;">Status</h4>
+                                <p style="font-weight: 600;">Live & Testing</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <div><i class="fas fa-code-branch" style="color: #667eea; font-size: 1.5rem;"></i></div>
+                            <div>
+                                <h4 style="font-size: 0.9rem; color: #475569;">Version</h4>
+                                <p style="font-weight: 600;">1.0.0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <div>
+                    <i class="fas fa-heartbeat" style="color: #ef4444;"></i>
+                    <span style="margin-left: 0.5rem;">© 2026 BloodDonor API. Mr. ED.</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Slideshow variables
+        let slideIndex = 1;
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            showSlides(slideIndex);
+            loadDonors();
+            updateStats();
+            
+            // Auto advance slides
+            setInterval(function() {
+                changeSlide(1);
+            }, 5000);
+        });
+
+        // Slideshow functions
+        function changeSlide(n) {
+            showSlides(slideIndex += n);
+        }
+
+        function currentSlide(n) {
+            showSlides(slideIndex = n);
+        }
+
+        function showSlides(n) {
+            let slides = document.getElementsByClassName("mySlides");
+            let dots = document.getElementsByClassName("dot");
+            
+            if (slides.length === 0) return;
+            
+            if (n > slides.length) slideIndex = 1;
+            if (n < 1) slideIndex = slides.length;
+            
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = dots[i].className.replace(" active", "");
+            }
+            
+            slides[slideIndex - 1].style.display = "block";
+            if (dots.length > 0) {
+                dots[slideIndex - 1].className += " active";
+            }
+        }
+
+        // Toggle dropdown in sidebar
+        function toggleDropdown(id) {
+            const dropdown = document.getElementById(id);
+            dropdown.classList.toggle('show');
+        }
+
+        // Set active menu link
+        function setActiveMenu(element) {
+            // Remove active class from all menu links
+            document.querySelectorAll('.menu-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            // Add active class to clicked link
+            element.classList.add('active');
+        }
+
+        // Select endpoint
+        function selectEndpoint(endpoint) {
+            const select = document.getElementById('api-endpoint');
+            if (select) {
+                select.value = endpoint;
+                const event = new Event('change', { bubbles: true });
+                select.dispatchEvent(event);
+            }
+        }
+
+        // API endpoint change handler
+        document.getElementById('api-endpoint')?.addEventListener('change', function(e) {
+            const searchParams = document.getElementById('search-params');
+            const getByIdForm = document.getElementById('get-by-id-form');
+            const registerForm = document.getElementById('register-form');
+            const updateForm = document.getElementById('update-form');
+            const deleteForm = document.getElementById('delete-form');
+            const apiUrl = document.getElementById('api-url');
+
+            if (searchParams) searchParams.style.display = 'none';
+            if (getByIdForm) getByIdForm.style.display = 'none';
+            if (registerForm) registerForm.style.display = 'none';
+            if (updateForm) updateForm.style.display = 'none';
+            if (deleteForm) deleteForm.style.display = 'none';
+
+            switch(e.target.value) {
+                case 'read-single':
+                    if (getByIdForm) getByIdForm.style.display = 'block';
+                    break;
+                case 'search-blood':
+                case 'search-city':
+                    if (searchParams) searchParams.style.display = 'block';
+                    break;
+                case 'register':
+                    if (registerForm) registerForm.style.display = 'block';
+                    break;
+                case 'update':
+                    if (updateForm) updateForm.style.display = 'block';
+                    break;
+                case 'delete':
+                    if (deleteForm) deleteForm.style.display = 'block';
+                    break;
+            }
+
+            // Update URL display
+            if (apiUrl) {
+                const baseUrl = 'http://localhost/blood-donation-api/api/donors/';
+                const endpoints = {
+                    'read': 'read.php',
+                    'read-single': 'read_single.php?id=[value]',
+                    'emergency': 'emergency.php',
+                    'search-blood': 'read.php?blood_type=[value]',
+                    'search-city': 'read.php?city=[value]',
+                    'register': 'create.php',
+                    'update': 'update.php',
+                    'delete': 'delete.php?id=[value]'
+                };
+                apiUrl.textContent = baseUrl + (endpoints[e.target.value] || 'read.php');
+            }
+        });
+
+        // Execute button (only for GET requests)
+        document.getElementById('execute-btn')?.addEventListener('click', async function() {
+            const endpoint = document.getElementById('api-endpoint').value;
+            const baseUrl = 'http://localhost/blood-donation-api/api/donors/';
+            let url = baseUrl + 'read.php';
+
+            // Only handle GET requests here
+            if (endpoint === 'register' || endpoint === 'update' || endpoint === 'delete') {
+                alert('Please use the form buttons for ' + endpoint.toUpperCase() + ' operations');
+                return;
+            }
+
+            switch(endpoint) {
+                case 'read-single':
+                    const donorId = document.getElementById('get-id')?.value;
+                    if (!donorId) {
+                        alert('Please enter a Donor ID');
+                        return;
+                    }
+                    url = baseUrl + `read_single.php?id=${encodeURIComponent(donorId)}`;
+                    break;
+                case 'emergency':
+                    url = baseUrl + 'emergency.php';
+                    break;
+                case 'search-blood':
+                    const bloodType = document.getElementById('search-value')?.value;
+                    if (bloodType) url = baseUrl + `read.php?blood_type=${encodeURIComponent(bloodType)}`;
+                    break;
+                case 'search-city':
+                    const city = document.getElementById('search-value')?.value;
+                    if (city) url = baseUrl + `read.php?city=${encodeURIComponent(city)}`;
+                    break;
+            }
+
+            try {
+                document.getElementById('response-status').textContent = 'Loading...';
+                const response = await fetch(url);
+                const data = await response.json();
+                document.getElementById('response-status').textContent = `Status: ${response.status}`;
+                document.getElementById('response-display').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('response-status').textContent = 'Error';
+                document.getElementById('response-display').textContent = JSON.stringify({error: error.message}, null, 2);
+            }
+        });
+
+        // Register button
+        document.getElementById('register-btn')?.addEventListener('click', async function() {
+            const donorData = {
+                name: document.getElementById('reg-name')?.value,
+                blood_type: document.getElementById('reg-blood-type')?.value,
+                city: document.getElementById('reg-city')?.value,
+                phone: document.getElementById('reg-phone')?.value,
+                last_donation_date: document.getElementById('reg-last-donation')?.value || null
+            };
+
+            try {
+                const response = await fetch('http://localhost/blood-donation-api/api/donors/create.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(donorData)
+                });
+                const data = await response.json();
+                document.getElementById('response-status').textContent = `Status: ${response.status}`;
+                document.getElementById('response-display').textContent = JSON.stringify(data, null, 2);
+                
+                // Display the constant ID
+                if (response.ok && data.data && data.data.id) {
+                    document.getElementById('donor-id-display').textContent = data.data.id;
+                    document.getElementById('donor-id-display').style.color = '#10b981';
+                }
+                
+                if (response.ok) {
+                    loadDonors();
+                    updateStats();
+                }
+            } catch (error) {
+                document.getElementById('response-display').textContent = JSON.stringify({error: error.message}, null, 2);
+            }
+        });
+
+        // Update button
+        document.getElementById('update-btn')?.addEventListener('click', async function() {
+            const donorData = {
+                id: document.getElementById('update-id')?.value,
+                name: document.getElementById('update-name')?.value,
+                blood_type: document.getElementById('update-blood-type')?.value,
+                city: document.getElementById('update-city')?.value,
+                phone: document.getElementById('update-phone')?.value,
+                last_donation_date: document.getElementById('update-last-donation')?.value || null
+            };
+
+            try {
+                const response = await fetch('http://localhost/blood-donation-api/api/donors/update.php', {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(donorData)
+                });
+                const data = await response.json();
+                document.getElementById('response-status').textContent = `Status: ${response.status}`;
+                document.getElementById('response-display').textContent = JSON.stringify(data, null, 2);
+
+                // Display the constant ID (confirm it hasn't changed)
+                if (response.ok && data.data && data.data.id) {
+                    document.getElementById('donor-id-display').textContent = data.data.id;
+                    document.getElementById('donor-id-display').style.color = '#0284c7';
+                }
+
+                if (response.ok) {
+                    loadDonors();
+                    updateStats();
+                }
+            } catch (error) {
+                document.getElementById('response-display').textContent = JSON.stringify({error: error.message}, null, 2);
+            }
+        });
+
+        // Delete button
+        document.getElementById('delete-btn')?.addEventListener('click', async function() {
+            const donorId = document.getElementById('delete-id')?.value;
+
+            if (!donorId) {
+                alert('Please enter a donor ID');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to delete this donor?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost/blood-donation-api/api/donors/delete.php', {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({id: donorId})
+                });
+                const data = await response.json();
+                document.getElementById('response-status').textContent = `Status: ${response.status}`;
+                document.getElementById('response-display').textContent = JSON.stringify(data, null, 2);
+
+                if (response.ok) {
+                    loadDonors();
+                    updateStats();
+                }
+            } catch (error) {
+                document.getElementById('response-display').textContent = JSON.stringify({error: error.message}, null, 2);
+            }
+        });
+
+        // Load donors
+        async function loadDonors() {
+            try {
+                const response = await fetch('http://localhost/blood-donation-api/api/donors/read.php');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('donors-table-body');
+                if (data.data && data.data.length > 0) {
+                    let html = '';
+                    data.data.forEach(donor => {
+                        const bloodClass = `blood-${donor.blood_type.replace('+', 'p').replace('-', 'n')}`;
+                        html += `
+                            <tr>
+                                <td>${donor.name}</td>
+                                <td><span class="blood-badge ${bloodClass}">${donor.blood_type}</span></td>
+                                <td>${donor.city}</td>
+                                <td>${donor.phone}</td>
+                                <td>${donor.last_donation_date || 'Never'}</td>
+                            </tr>
+                        `;
+                    });
+                    tbody.innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error loading donors:', error);
+            }
+        }
+
+        // Update stats
+        async function updateStats() {
+            try {
+                const response = await fetch('http://localhost/blood-donation-api/api/donors/read.php');
+                const data = await response.json();
+                
+                if (data.data) {
+                    document.getElementById('total-donors').textContent = data.data.length;
+                    const cities = new Set(data.data.map(d => d.city));
+                    document.getElementById('total-cities').textContent = cities.size;
+                }
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        // Search button
+        document.getElementById('search-btn')?.addEventListener('click', function() {
+            document.getElementById('execute-btn').click();
+        });
+
+        // Get by ID button
+        document.getElementById('get-by-id-btn')?.addEventListener('click', function() {
+            document.getElementById('execute-btn').click();
+        });
+    </script>
+</body>
+</html>
